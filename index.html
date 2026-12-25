@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>秘魯・巴西 2027｜3D 行程地圖</title>
+<meta name="description" content="2027 年 6/20–7/11 秘魯、巴西行程：3D 地圖、每日行程、印加古道、入境與健康、票券、費用與未決事項。私人、非商業。">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6EEE5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1E1A18" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="秘魯巴西 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body class="no-js">
+<a class="skip" href="#days">跳到每日行程</a>
+
+<!-- 地圖（背景） -->
+<div id="stage" role="region" aria-label="行程地圖">
+  <p id="map-help" class="sr">拖曳可以移動地圖，滾輪或雙指可以縮放，按住右鍵拖曳或雙指旋轉可以轉動；選到地圖時也能用方向鍵移動。地圖上的日期牌是按鈕，按了會打開當天的行程。</p>
+  <div id="map3d"></div>
+  <div id="map2d" hidden></div>
+  <div id="labels"></div>
+  <div id="veil" aria-hidden="true"><span>正在鋪地圖…</span></div>
+</div>
+
+<!-- 啟動畫面 -->
+<div id="splash">
+  <div class="sp-in">
+    <p class="sp-eye">PERU · BRAZIL — JUNE &amp; JULY 2027</p>
+    <p class="sp-t">South America<br><em>2027</em></p>
+    <p class="sp-z">從安地斯山走到大西洋岸<br>22 天的 3D 行程地圖</p>
+    <p class="sp-l" id="sp-l" role="status">正在鋪地圖…</p>
+    <button type="button" id="sp-skip">先看行程文字</button>
+  </div>
+</div>
+
+<!-- 上方：封面卡、音樂、時鐘 -->
+<header id="top">
+  <div id="cover">
+    <button type="button" id="cover-b" aria-expanded="false" aria-controls="cover-x">
+      <span class="cv-t"><b>秘魯・巴西</b><i>2027</i></span>
+      <span class="cv-c" id="count" aria-live="off">6/18 出發</span>
+    </button>
+    <div id="cover-x" hidden></div>
+  </div>
+  <div id="topr">
+    <button type="button" id="b-music" class="rb" aria-pressed="false" aria-label="背景音樂" title="背景音樂"></button>
+    <button type="button" id="b-clock" class="pill" aria-expanded="false" aria-controls="ctl"><span id="ck-city">庫斯科</span> <b id="ck-t">--:--</b> <span id="ck-p">白天</span></button>
+  </div>
+</header>
+<nav id="dates" aria-label="依日期瀏覽"></nav>
+
+<!-- 地圖控制 -->
+<div id="ctl" class="pop" hidden role="group" aria-label="地圖控制"></div>
+<div id="tools" role="toolbar" aria-label="地圖工具" aria-orientation="vertical"></div>
+<div id="hud">
+  <canvas id="mini" width="184" height="112" role="img" aria-label="小地圖：目前場景在南美洲的位置"></canvas>
+  <div class="hud-r">
+    <button type="button" id="north" aria-label="指北針：轉回北方朝上" title="轉回北方朝上"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5"/><path class="n" d="M20 5l5.2 15H14.8z"/><path class="s" d="M20 35l5.2-15H14.8z"/></svg><span>N</span></button>
+    <div id="scale" aria-hidden="true"><i></i><span></span></div>
+  </div>
+  <p id="exag"></p>
+  <button type="button" id="credit" aria-expanded="false" aria-controls="credit-x" title="地圖資料來源">海岸線 Natural Earth ⓘ</button>
+</div>
+<div id="credit-x" class="pop" hidden></div>
+<div id="card" class="pop" hidden role="dialog" aria-label="地點說明"></div>
+<div id="note" role="status" hidden></div>
+
+<!-- 下方：場景分頁＋主分頁 -->
+<div id="dock">
+  <div id="scenes" role="tablist" aria-label="切換地圖場景"></div>
+  <nav id="tabs" aria-label="主選單"></nav>
+</div>
+<div id="menu" class="pop" hidden></div>
+
+<!-- 閱讀面板 -->
+<aside id="panel" aria-label="行程內容">
+  <div id="p-head">
+    <span id="p-grip" aria-hidden="true"></span>
+    <div class="p-tt"><p id="p-eye">行程 · ITINERARY</p><p id="p-title">每日行程</p></div>
+    <button type="button" id="p-full" class="rb" aria-pressed="false" aria-label="展開成全頁"></button>
+    <button type="button" id="p-close" class="rb" aria-label="關閉，返回地圖"></button>
+  </div>
+  <main id="doc" tabindex="-1">
+    <noscript><p class="lead">這個網站需要 JavaScript 才能顯示行程。</p></noscript>
+  </main>
+  <div id="p-foot"><button type="button" id="f-map">返回全景</button><button type="button" id="f-top">回到頂端</button><span id="f-more" aria-hidden="true">往下看 ↓</span></div>
+</aside>
+<div id="print-map" aria-hidden="true"></div>
+
+<script src="js/trip-data.js"></script>
+<script src="js/flights.js"></script>
+<script src="js/geo-data.js"></script>
+<script src="js/sun.js"></script>
+<script src="js/flat.js"></script>
+<script src="js/music.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
